@@ -1,0 +1,1967 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0F1117" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Daily Sharp" />
+  <title>Daily Sharp — Daily Mindset, Mobility &amp; Brain Training</title>
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            bg: '#0F1117',
+            card: '#1A1D27',
+            cardHover: '#222634',
+            borderSubtle: '#2A2F40',
+            math: '#7C6BFF',
+            reading: '#FF4D8D',
+            memory: '#FFB020',
+            writing: '#2ED3B7',
+            avg: '#38BDF8',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    html, body {
+      background-color: #0F1117;
+      color: #F3F4F6;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overscroll-behavior-y: none;
+    }
+    /* Hide scrollbars cleanly while keeping scrollability */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Smooth ring transition */
+    .progress-ring-circle {
+      transition: stroke-dashoffset 0.35s linear, stroke 0.3s ease;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+    /* Memory tile animations */
+    .memory-tile {
+      transition: transform 0.12s ease, background-color 0.18s ease, border-color 0.18s ease;
+    }
+    .memory-tile:active {
+      transform: scale(0.94);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#0F1117] text-gray-100 flex justify-center">
+
+  <!-- Mobile-First App Shell (full-bleed on phones, centered 480px on desktop) -->
+  <div id="app" class="w-full max-w-[480px] min-h-screen bg-[#0F1117] flex flex-col relative shadow-2xl sm:border-x sm:border-[#222634]">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-20 bg-[#0F1117]/95 backdrop-blur-md border-b border-[#222634] px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#38BDF8] to-[#7C6BFF] flex items-center justify-center shadow-lg">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base font-bold tracking-tight text-white leading-tight">Daily Sharp</h1>
+          <p id="header-date" class="text-xs text-gray-400 font-medium"></p>
+        </div>
+      </div>
+
+      <!-- Streak Badge -->
+      <div class="flex items-center gap-1.5 bg-[#1A1D27] border border-[#2A2F40] px-3 py-1.5 rounded-full">
+        <span class="text-amber-400 text-sm">🔥</span>
+        <span id="header-streak" class="text-xs font-bold text-white">0d</span>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content Area -->
+    <main class="flex-1 overflow-y-auto px-4 pt-4 pb-28 no-scrollbar">
+
+      <!-- ========================================================= -->
+      <!-- TAB 1: TODAY (MORNING LOOP DASHBOARD)                     -->
+      <!-- ========================================================= -->
+      <section id="tab-today" class="space-y-4">
+
+        <!-- Daily Progress Summary Card -->
+        <div class="bg-[#1A1D27] border border-[#2A2F40] rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Morning Loop</span>
+            <span id="today-progress-text" class="text-xs font-bold text-[#38BDF8]">0 / 4 Complete</span>
+          </div>
+          <div class="w-full h-2.5 bg-[#0F1117] rounded-full overflow-hidden">
+            <div id="today-progress-bar" class="h-full bg-gradient-to-r from-[#38BDF8] to-[#2ED3B7] rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- 1. Morning Mindset Card -->
+        <div class="bg-[#1A1D27] border border-[#2A2F40] rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-[#38BDF8]/15 text-[#38BDF8] flex items-center justify-center text-sm font-bold">1</span>
+              <h2 class="text-base font-bold text-white">Morning Mindset</h2>
+            </div>
+            <button id="btn-next-prompt" class="text-xs font-semibold text-gray-300 hover:text-white bg-[#222634] hover:bg-[#2A2F40] px-3 py-1.5 rounded-lg transition active:scale-95">
+              Next Prompt ↻
+            </button>
+          </div>
+
+          <div class="bg-[#0F1117] border border-[#2A2F40] rounded-xl p-3.5">
+            <p id="mindset-prompt-text" class="text-sm text-gray-100 leading-relaxed font-medium"></p>
+          </div>
+
+          <div>
+            <label for="mindset-note" class="block text-xs text-gray-400 mb-1.5">Private reflection (saved locally on this device)</label>
+            <textarea
+              id="mindset-note"
+              rows="2"
+              placeholder="Write a quick thought or intention for today..."
+              class="w-full bg-[#0F1117] border border-[#2A2F40] focus:border-[#38BDF8] rounded-xl p-3 text-sm text-gray-100 placeholder-gray-500 outline-none resize-none transition"
+            ></textarea>
+          </div>
+
+          <button id="btn-toggle-mindset" class="w-full min-h-[48px] rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition active:scale-[0.98]">
+            <!-- Dynamically styled -->
+          </button>
+        </div>
+
+        <!-- 2. 7-Min Pre-Bike Stretch Card -->
+        <div class="bg-[#1A1D27] border border-[#2A2F40] rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div id="today-stretch-icon" class="w-10 h-10 rounded-xl bg-[#222634] text-gray-300 flex items-center justify-center font-bold shrink-0">
+              2
+            </div>
+            <div>
+              <h2 class="text-base font-bold text-white">7-Min Pre-Bike Stretch</h2>
+              <p id="today-stretch-status" class="text-xs text-gray-400 mt-0.5">7 standing stretches · Ready</p>
+            </div>
+          </div>
+          <button onclick="switchTab('stretch')" class="min-h-[48px] px-4 rounded-xl bg-[#2ED3B7]/15 text-[#2ED3B7] hover:bg-[#2ED3B7]/25 font-semibold text-sm transition active:scale-95 shrink-0">
+            Start
+          </button>
+        </div>
+
+        <!-- 3. Daily Brain Training Card -->
+        <div class="bg-[#1A1D27] border border-[#2A2F40] rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div id="today-brain-icon" class="w-10 h-10 rounded-xl bg-[#222634] text-gray-300 flex items-center justify-center font-bold shrink-0">
+              3
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-base font-bold text-white">Daily Brain Training</h2>
+                <span id="today-brain-bonus" class="hidden text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300">All 4!</span>
+              </div>
+              <p id="today-brain-status" class="text-xs text-gray-400 mt-0.5">0/4 games played today</p>
+            </div>
+          </div>
+          <button onclick="switchTab('brain')" class="min-h-[48px] px-4 rounded-xl bg-[#7C6BFF]/15 text-[#7C6BFF] hover:bg-[#7C6BFF]/25 font-semibold text-sm transition active:scale-95 shrink-0">
+            Play
+          </button>
+        </div>
+
+        <!-- 4. 20-Min Bike Ride Card -->
+        <div class="bg-[#1A1D27] border border-[#2A2F40] rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div id="today-bike-icon" class="w-10 h-10 rounded-xl bg-[#222634] text-gray-300 flex items-center justify-center font-bold shrink-0">
+              4
+            </div>
+            <div>
+              <h2 class="text-base font-bold text-white">20-Min Bike Ride</h2>
+              <p id="today-bike-status" class="text-xs text-gray-400 mt-0.5">Tap to log today's ride</p>
+            </div>
+          </div>
+          <button id="btn-toggle-bike" class="min-h-[48px] px-4 rounded-xl font-semibold text-sm transition active:scale-95 shrink-0">
+            <!-- Dynamically styled -->
+          </button>
+        </div>
+
+        <!-- Subtle Medical Disclaimer -->
+        <p class="text-[11px] text-gray-500 text-center leading-relaxed pt-2 px-2">
+          General wellness tool. Consult your physician before starting any new exercise or stretching routine.
+        </p>
+      </section>
+
+
+      <!-- ========================================================= -->
+      <!-- TAB 2: STRETCH (PRE-BIKE STANDING 7-STRETCH TIMER)        -->
+      <!-- ========================================================= -->
+      <section id="tab-stretch" class="hidden space-y-4">
+
+        <!-- Top Controls Bar -->
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-white">Pre-Bike Stretch</h2>
+            <p class="text-xs text-gray-400">7 standing moves · No floor mat needed</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="wakelock-badge" class="hidden text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              ● Screen Awake
+            </span>
+            <button id="btn-edit-times" class="text-xs font-semibold bg-[#1A1D27] border border-[#2A2F40] hover:bg-[#222634] text-gray-200 px-3 py-2 rounded-xl transition active:scale-95">
+              Edit Times
+            </button>
+          </div>
+        </div>
+
+        <!-- Main Timer Card -->
+        <div class="bg-[#1A1D27] border border-[#2A2F40] rounded-2xl p-5 flex flex-col items-center text-center">
+
+          <!-- Status Pill -->
+          <div class="flex items-center gap-2 mb-3">
+            <span id="stretch-step-pill" class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-[#222634] text-gray-300">
+              Stretch 1 of 7
+            </span>
+            <span id="stretch-side-pill" class="hidden text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-[#38BDF8]/15 text-[#38BDF8]">
+              Left Side
+            </span>
+          </div>
+
+          <!-- Circular SVG Countdown Ring -->
+          <div class="relative w-52 h-52 flex items-center justify-center my-1">
+            <svg class="w-full h-full" viewBox="0 0 200 200">
+              <circle cx="100" cy="100" r="88" fill="none" stroke="#0F1117" stroke-width="12" />
+              <circle
+                id="timer-ring"
+                class="progress-ring-circle"
+                cx="100" cy="100" r="88"
+                fill="none"
+                stroke="#2ED3B7"
+                stroke-width="12"
+                stroke-linecap="round"
+                stroke-dasharray="552.92"
+                stroke-dashoffset="0"
+              />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="timer-phase-label" class="text-xs font-semibold uppercase tracking-widest text-gray-400 mb-1">READY</span>
+              <span id="timer-display" class="text-5xl font-extrabold tracking-tight text-white tabular-nums">1:00</span>
+            </div>
+          </div>
+
+          <!-- Stretch Name & Form Cue -->
+          <h3 id="stretch-name" class="text-2xl font-extrabold text-white mt-2">Shoulder Cross</h3>
+          <p id="stretch-cue" class="text-sm text-gray-300 mt-1.5 leading-relaxed max-w-xs">
+            Pull one arm gently across your chest; keep shoulder relaxed and down.
+          </p>
+
+          <!-- Up Next Preview -->
+          <div class="w-full mt-4 pt-3 border-t border-[#2A2F40] flex items-center justify-between text-xs">
+            <span class="text-gray-400 font-medium">Up Next:</span>
+            <span id="stretch-up-next" class="text-gray-200 font-semibold">Standing Side Bend</span>
+          </div>
+
+          <!-- Primary Playback Controls -->
+          <div class="w-full grid grid-cols-4 gap-2 mt-4">
+            <button id="btn-stretch-prev" class="min-h-[52px] rounded-xl bg-[#222634] hover:bg-[#2A2F40] text-gray-200 font-semibold text-sm flex items-center justify-center transition active:scale-95" title="Previous">
+              ⏮
+            </button>
+            <button id="btn-stretch-toggle" class="col-span-2 min-h-[52px] rounded-xl bg-[#2ED3B7] hover:bg-[#26bfa4] text-[#0F1117] font-extrabold text-base flex items-center justify-center gap-2 transition active:scale-95 shadow-lg">
+              ▶ Start
+            </button>
+            <button id="btn-stretch-skip" class="min-h-[52px] rounded-xl bg-[#222634] hover:bg-[#2A2F40] text-gray-200 font-semibold text-sm flex items-center justify-center transition active:scale-95" title="Skip">
+              ⏭
+            </button>
+          </div>
+
+          <!-- Audio / Voice / Reset Row -->
+          <div class="w-full flex items-center justify-between gap-2 mt-3">
+            <button id="btn-toggle-chimes" class="flex-1 min-h-[44px] rounded-xl bg-[#0F1117] border border-[#2A2F40] text-xs font-semibold text-gray-200 flex items-center justify-center gap-1.5 transition active:scale-95">
+              🔔 Chimes: On
+            </button>
+            <button id="btn-toggle-voice" class="flex-1 min-h-[44px] rounded-xl bg-[#0F1117] border border-[#2A2F40] text-xs font-semibold text-gray-200 flex items-center justify-center gap-1.5 transition active:scale-95">
+              🗣️ Voice: On
+            </button>
+            <button id="btn-stretch-reset" class="min-h-[44px] px-3.5 rounded-xl bg-[#0F1117] border border-[#2A2F40] text-xs font-semibold text-gray-400 hover:text-white transition active:scale-95">
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Full Routine List -->
+        <div class="bg-[#1A1D27] border border-[#2A2F40] rounded-2xl p-4">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">Routine Sequence (Tap to jump)</h3>
+          <div id="stretch-list" class="space-y-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ========================================================= -->
+      <!-- TAB 3: BRAIN (4 ELEVATE-STYLE COGNITIVE GAMES)            -->
+      <!-- ========================================================= -->
+      <section id="tab-brain" class="hidden space-y-4">
+
+        <!-- Game Menu View -->
+        <div id="brain-menu" class="space-y-4">
+          <div>
+            <h2 class="text-lg font-bold text-white">Daily Brain Training</h2>
+            <p class="text-xs text-gray-400">4 focused drills · Updates your local EPQ score</p>
+          </div>
+
+          <div class="grid grid-cols-1 gap-3">
+            <!-- Math Card -->
+            <button onclick="startGame('math')" class="w-full text-left bg-[#1A1D27] hover:bg-[#222634] border border-[#2A2F40] rounded-2xl p-4 flex items-center justify-between transition active:scale-[0.99]">
+              <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-xl bg-[#7C6BFF]/20 text-[#7C6BFF] flex items-center justify-center text-xl font-extrabold">
+                  ∑
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="text-base font-bold text-white">Quick Calc</h3>
+                    <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#7C6BFF]/20 text-[#7C6BFF]">Math</span>
+                  </div>
+                  <p class="text-xs text-gray-400 mt-0.5">10 rapid arithmetic &amp; percentage drills</p>
+                </div>
+              </div>
+              <span id="badge-done-math" class="text-xs font-bold text-gray-500">Play →</span>
+            </button>
+
+            <!-- Reading Card -->
+            <button onclick="startGame('reading')" class="w-full text-left bg-[#1A1D27] hover:bg-[#222634] border border-[#2A2F40] rounded-2xl p-4 flex items-center justify-between transition active:scale-[0.99]">
+              <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-xl bg-[#FF4D8D]/20 text-[#FF4D8D] flex items-center justify-center text-xl font-extrabold">
+                  Aa
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="text-base font-bold text-white">Word Precision</h3>
+                    <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#FF4D8D]/20 text-[#FF4D8D]">Reading</span>
+                  </div>
+                  <p class="text-xs text-gray-400 mt-0.5">8 vocabulary-in-context challenges</p>
+                </div>
+              </div>
+              <span id="badge-done-reading" class="text-xs font-bold text-gray-500">Play →</span>
+            </button>
+
+            <!-- Memory Card -->
+            <button onclick="startGame('memory')" class="w-full text-left bg-[#1A1D27] hover:bg-[#222634] border border-[#2A2F40] rounded-2xl p-4 flex items-center justify-between transition active:scale-[0.99]">
+              <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-xl bg-[#FFB020]/20 text-[#FFB020] flex items-center justify-center text-xl font-extrabold">
+                  ⊞
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="text-base font-bold text-white">Pattern Matrix</h3>
+                    <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#FFB020]/20 text-[#FFB020]">Memory</span>
+                  </div>
+                  <p class="text-xs text-gray-400 mt-0.5">6 escalating visual grid recall rounds</p>
+                </div>
+              </div>
+              <span id="badge-done-memory" class="text-xs font-bold text-gray-500">Play →</span>
+            </button>
+
+            <!-- Writing Card -->
+            <button onclick="startGame('writing')" class="w-full text-left bg-[#1A1D27] hover:bg-[#222634] border border-[#2A2F40] rounded-2xl p-4 flex items-center justify-between transition active:scale-[0.99]">
+              <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-xl bg-[#2ED3B7]/20 text-[#2ED3B7] flex items-center justify-center text-xl font-extrabold">
+                  ✎
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="text-base font-bold text-white">Sharp Edit</h3>
+                    <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#2ED3B7]/20 text-[#2ED3B7]">Writing</span>
+                  </div>
+                  <p class="text-xs text-gray-400 mt-0.5">8 brevity &amp; clarity rewrite rounds</p>
+                </div>
+              </div>
+              <span id="badge-done-writing" class="text-xs font-bold text-gray-500">Play →</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Active Game Arena -->
+        <div id="brain-arena" class="hidden space-y-4">
+          <div class="flex items-center justify-between">
+            <button onclick="exitGame()" class="text-xs font-semibold text-gray-400 hover:text-white bg-[#1A1D27] border border-[#2A2F40] px-3 py-2 rounded-xl">
+              ← Back
+            </button>
+            <span id="game-title-badge" class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full"></span>
+            <span id="game-score-live" class="text-sm font-extrabold text-white tabular-nums">0 pts</span>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="w-full h-2 bg-[#1A1D27] rounded-full overflow-hidden">
+            <div id="game-progress-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+
+          <!-- Dynamic Game Stage -->
+          <div id="game-stage" class="bg-[#1A1D27] border border-[#2A2F40] rounded-2xl p-5 min-h-[340px] flex flex-col justify-between">
+            <!-- Rendered by JS per game -->
+          </div>
+        </div>
+
+        <!-- Game Summary Screen -->
+        <div id="brain-summary" class="hidden bg-[#1A1D27] border border-[#2A2F40] rounded-2xl p-6 text-center space-y-4">
+          <div id="summary-icon" class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center text-3xl font-extrabold"></div>
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-gray-400">Session Complete</p>
+            <h3 id="summary-game-name" class="text-2xl font-extrabold text-white mt-1">Quick Calc</h3>
+          </div>
+          <div class="grid grid-cols-2 gap-3 pt-2">
+            <div class="bg-[#0F1117] border border-[#2A2F40] rounded-xl p-3">
+              <p class="text-xs text-gray-400">Session Score</p>
+              <p id="summary-score" class="text-2xl font-extrabold text-white mt-0.5 tabular-nums">0</p>
+            </div>
+            <div class="bg-[#0F1117] border border-[#2A2F40] rounded-xl p-3">
+              <p class="text-xs text-gray-400">Updated EPQ</p>
+              <p id="summary-epq" class="text-2xl font-extrabold text-[#38BDF8] mt-0.5 tabular-nums">2500</p>
+            </div>
+          </div>
+          <p id="summary-accuracy" class="text-sm text-gray-300 font-medium"></p>
+          <div class="grid grid-cols-2 gap-3 pt-2">
+            <button onclick="exitGame()" class="min-h-[48px] rounded-xl bg-[#222634] hover:bg-[#2A2F40] text-white font-semibold text-sm transition active:scale-95">
+              All Games
+            </button>
+            <button id="btn-play-again" class="min-h-[48px] rounded-xl bg-[#38BDF8] hover:bg-[#0ea5e9] text-[#0F1117] font-bold text-sm transition active:scale-95">
+              Play Again
+            </button>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ========================================================= -->
+      <!-- TAB 4: EPQ (PROFICIENCY DASHBOARD & DATA OWNERSHIP)       -->
+      <!-- ========================================================= -->
+      <section id="tab-epq" class="hidden space-y-4">
+
+        <!-- EPQ Proficiency Card -->
+        <div class="bg-[#1A1D27] border border-[#2A2F40] rounded-2xl p-5 space-y-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-xl font-extrabold tracking-tight text-white">EPQ</h2>
+              <p class="text-xs text-gray-400">Local Proficiency Index (0–5000)</p>
+            </div>
+            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#0F1117] border border-[#2A2F40] text-gray-300">
+              100% On-Device
+            </span>
+          </div>
+
+          <div id="epq-bars-container" class="space-y-4">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Personal Trends Card -->
+        <div class="bg-[#1A1D27] border border-[#2A2F40] rounded-2xl p-5 space-y-4">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-gray-400">Personal Trends</h3>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="bg-[#0F1117] border border-[#2A2F40] rounded-xl p-3 text-center">
+              <p id="stat-sessions" class="text-xl font-extrabold text-white tabular-nums">0</p>
+              <p class="text-[11px] text-gray-400 mt-0.5">Sessions</p>
+            </div>
+            <div class="bg-[#0F1117] border border-[#2A2F40] rounded-xl p-3 text-center">
+              <p id="stat-streak" class="text-xl font-extrabold text-amber-400 tabular-nums">0d</p>
+              <p class="text-[11px] text-gray-400 mt-0.5">Streak</p>
+            </div>
+            <div class="bg-[#0F1117] border border-[#2A2F40] rounded-xl p-3 text-center">
+              <p id="stat-stretch-mins" class="text-xl font-extrabold text-[#2ED3B7] tabular-nums">0m</p>
+              <p class="text-[11px] text-gray-400 mt-0.5">Stretched</p>
+            </div>
+          </div>
+
+          <div class="pt-1">
+            <p class="text-xs font-semibold text-gray-400 mb-2">Personal Best Scores</p>
+            <div id="personal-bests-grid" class="grid grid-cols-2 gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Privacy & Data Ownership Card -->
+        <div class="bg-[#1A1D27] border border-[#2A2F40] rounded-2xl p-5 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-gray-400">Privacy &amp; Data Ownership</h3>
+            <span id="storage-persist-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#222634] text-gray-300">
+              Checking...
+            </span>
+          </div>
+          <p class="text-xs text-gray-400 leading-relaxed">
+            Zero accounts, zero trackers, zero cloud servers. All reflections, streaks, and scores stay strictly in your browser. Export a JSON backup anytime.
+          </p>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button id="btn-export-data" class="min-h-[48px] rounded-xl bg-[#38BDF8]/15 hover:bg-[#38BDF8]/25 text-[#38BDF8] font-semibold text-xs flex items-center justify-center gap-1.5 transition active:scale-95">
+              ⬇ Export JSON
+            </button>
+            <label for="input-import-data" class="min-h-[48px] rounded-xl bg-[#222634] hover:bg-[#2A2F40] text-gray-200 font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition active:scale-95">
+              ⬆ Import JSON
+            </label>
+            <input id="input-import-data" type="file" accept="application/json,.json" class="hidden" />
+          </div>
+
+          <button id="btn-request-persist" class="w-full min-h-[44px] rounded-xl bg-[#0F1117] border border-[#2A2F40] hover:border-gray-500 text-gray-300 font-semibold text-xs transition active:scale-95">
+            Verify Persistent Local Storage
+          </button>
+
+          <button id="btn-open-reset" class="w-full min-h-[44px] rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 font-semibold text-xs transition active:scale-95">
+            Reset All Local Data
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Fixed Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 bg-[#1A1D27]/95 backdrop-blur-md border-t border-[#2A2F40] px-2 py-2 grid grid-cols-4 gap-1">
+      <button data-tab="today" onclick="switchTab('today')" class="nav-btn min-h-[52px] rounded-xl flex flex-col items-center justify-center gap-1 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        <span class="text-[11px] font-semibold">Today</span>
+      </button>
+      <button data-tab="stretch" onclick="switchTab('stretch')" class="nav-btn min-h-[52px] rounded-xl flex flex-col items-center justify-center gap-1 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span class="text-[11px] font-semibold">Stretch</span>
+      </button>
+      <button data-tab="brain" onclick="switchTab('brain')" class="nav-btn min-h-[52px] rounded-xl flex flex-col items-center justify-center gap-1 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+        <span class="text-[11px] font-semibold">Brain</span>
+      </button>
+      <button data-tab="epq" onclick="switchTab('epq')" class="nav-btn min-h-[52px] rounded-xl flex flex-col items-center justify-center gap-1 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        <span class="text-[11px] font-semibold">EPQ</span>
+      </button>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- MODAL: EDIT STRETCH TIMES                                 -->
+    <!-- ========================================================= -->
+    <div id="modal-edit-times" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-sm bg-[#1A1D27] border border-[#2A2F40] rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-white">Edit Stretch Timing</h3>
+          <button onclick="closeModal('modal-edit-times')" class="text-gray-400 hover:text-white text-xl leading-none">&times;</button>
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-400 mb-2">Hold Duration per Stretch</label>
+            <div class="grid grid-cols-3 gap-2" id="hold-duration-options">
+              <button data-val="30" class="opt-hold min-h-[44px] rounded-xl border text-sm font-bold transition">30s</button>
+              <button data-val="45" class="opt-hold min-h-[44px] rounded-xl border text-sm font-bold transition">45s</button>
+              <button data-val="60" class="opt-hold min-h-[44px] rounded-xl border text-sm font-bold transition">60s</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-gray-400 mb-2">Transition Buffer Between Moves</label>
+            <div class="grid grid-cols-3 gap-2" id="transition-duration-options">
+              <button data-val="3" class="opt-trans min-h-[44px] rounded-xl border text-sm font-bold transition">3s</button>
+              <button data-val="5" class="opt-trans min-h-[44px] rounded-xl border text-sm font-bold transition">5s</button>
+              <button data-val="10" class="opt-trans min-h-[44px] rounded-xl border text-sm font-bold transition">10s</button>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="closeModal('modal-edit-times')" class="w-full min-h-[48px] rounded-xl bg-[#2ED3B7] text-[#0F1117] font-bold text-sm transition active:scale-95">
+          Save &amp; Close
+        </button>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL: CONFIRM RESET ALL DATA                             -->
+    <!-- ========================================================= -->
+    <div id="modal-reset" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-sm bg-[#1A1D27] border border-[#2A2F40] rounded-2xl p-5 space-y-4">
+        <h3 class="text-base font-bold text-white">Reset All Local Data?</h3>
+        <p class="text-xs text-gray-300 leading-relaxed">
+          This will permanently erase your streaks, mindset reflections, stretch history, and EPQ scores on this device. Consider exporting a JSON backup first.
+        </p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="closeModal('modal-reset')" class="min-h-[48px] rounded-xl bg-[#222634] text-gray-200 font-semibold text-sm">
+            Cancel
+          </button>
+          <button id="btn-confirm-reset" class="min-h-[48px] rounded-xl bg-red-500 hover:bg-red-600 text-white font-bold text-sm">
+            Yes, Reset
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-[#222634] border border-[#38BDF8]/40 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl">
+    </div>
+
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. DATA BANKS (MINDSET, STRETCHES, READING, WRITING)
+       ========================================================================= */
+
+    const MINDSET_PROMPTS = [
+      "What is one small physical or mental win that will make today feel well-spent?",
+      "Energy follows motion. Start the routine before you feel completely ready.",
+      "Focus on what is within your control today; let the rest pass without friction.",
+      "Consistency beats intensity. Twenty steady minutes today builds a stronger year.",
+      "Protect your attention like your calendar—what deserves your best hour today?",
+      "Notice one thing your body lets you do today that you never want to take for granted.",
+      "Simplicity scales. What is one unnecessary complication you can drop today?",
+      "Move with precision, not rush. Good form in the morning sets the tone for the day.",
+      "Curiosity keeps the mind agile. What is one topic or skill you want to explore this week?",
+      "Strength is built in quiet, unremarkable mornings when nobody is watching.",
+      "Pause for three slow breaths before checking messages. Own the first 20 minutes.",
+      "What habit from the last month has quietly paid the highest dividend?",
+      "Treat your focus like a muscle: train it deliberately, then let it recover.",
+      "Done well and done daily outlasts every burst of occasional perfection.",
+      "Who is one person you appreciate that you could send a quick note to today?",
+      "Discomfort is often just adaptation in progress. Stay steady through the first five minutes.",
+      "Clear space, clear mind. Tidy one small corner before you wrap up the morning.",
+      "Ask yourself: will this worry matter six months from now? If not, shrink it.",
+      "Hydrate, mobilize, engage your mind—everything else stacks cleanly on top.",
+      "You don't need a new goal every week; you need a reliable daily system.",
+      "Listen to your body's signals today: push when sharp, adjust when tight.",
+      "What is one thing you learned recently that changed how you look at a routine task?",
+      "Patience is active, not passive. Stay engaged while results compound.",
+      "Choose clarity over speed in your conversations and decisions today.",
+      "A calm mind solves harder problems faster than a hurried one.",
+      "Invest 15 minutes in your future self before giving your time away to the day.",
+      "Celebrate showing up. The hardest part of any routine is crossing the starting line.",
+      "Keep your posture tall and your shoulders relaxed—physiology shapes mood.",
+      "What is one distraction you can leave in another room for the next two hours?",
+      "Longevity is built on daily maintenance: mobility, mental sharpness, and steady cardio.",
+      "End today knowing you kept the small promises you made to yourself this morning.",
+      "Stay adaptable. When plans shift, keep the core habit alive even in a 5-minute version."
+    ];
+
+    const STRETCHES = [
+      { id: 1, name: "Shoulder Cross", switchSides: true, cue: "Pull one arm gently across your chest; keep shoulder relaxed and down." },
+      { id: 2, name: "Standing Side Bend", switchSides: true, cue: "Reach one arm overhead and lean smoothly to the opposite side." },
+      { id: 3, name: "Leaning Calf Stretch", switchSides: true, cue: "Brace against a wall or your bike, step one foot back, and press the heel down." },
+      { id: 4, name: "Chest Opener", switchSides: false, cue: "Clasp hands behind your back, open your chest, and draw shoulder blades together." },
+      { id: 5, name: "Toe Touch", switchSides: false, cue: "Hinge at the hips with a slight knee bend and reach toward your shins or toes." },
+      { id: 6, name: "Quad Stretch", switchSides: true, cue: "Use a wall or chair for balance, grab your ankle, and bring your heel toward your glute." },
+      { id: 7, name: "Standing Diver", switchSides: false, cue: "Clasp hands behind your back, hinge forward at the waist, and let your arms lift." }
+    ];
+
+    // 30+ Vocabulary-in-Context items for Reading ("Word Precision")
+    const READING_BANK = [
+      { sentence: "Her *pragmatic* approach to the budget solved the deficit without unnecessary drama.", choices: ["Practical and realistic", "Overly idealistic", "Strictly theoretical", "Hesitant and slow"], answer: 0 },
+      { sentence: "The mechanic gave a *lucid* explanation of why the gearshift was slipping.", choices: ["Clear and easy to understand", "Lengthy and technical", "Vague and uncertain", "Loud and abrupt"], answer: 0 },
+      { sentence: "We noticed a *subtle* improvement in his cadence after adjusting the saddle height.", choices: ["Delicate and understated", "Sudden and dramatic", "Temporary and weak", "Unplanned and random"], answer: 0 },
+      { sentence: "The committee's *unanimous* decision allowed construction to begin immediately.", choices: ["Fully in agreement", "Narrowly divided", "Postponed indefinitely", "Informally suggested"], answer: 0 },
+      { sentence: "After decades of practice, her *resilient* mindset helped her bounce back quickly.", choices: ["Able to recover swiftly", "Resistant to any change", "Cautious and timid", "Unusually competitive"], answer: 0 },
+      { sentence: "The report was *concise*, covering every key metric in just two pages.", choices: ["Brief and to the point", "Incomplete and rushed", "Dense and repetitive", "Casual and informal"], answer: 0 },
+      { sentence: "A *meticulous* inspection of the frame revealed a hairline crack near the weld.", choices: ["Showing great attention to detail", "Done in a hurry", "Performed from a distance", "Repeated without purpose"], answer: 0 },
+      { sentence: "The weather forecast remained *ambiguous*, so we packed both rain gear and sunscreen.", choices: ["Open to more than one meaning", "Completely inaccurate", "Unusually optimistic", "Confirmed by radar"], answer: 0 },
+      { sentence: "His *candid* feedback was refreshing because he didn't sugarcoat the issue.", choices: ["Truthful and straightforward", "Polite but evasive", "Harsh and unfair", "Rehearsed and formal"], answer: 0 },
+      { sentence: "The trail's *arduous* final climb rewarded cyclists with a panoramic valley view.", choices: ["Requiring strenuous effort", "Smooth and effortless", "Poorly marked", "Surprisingly short"], answer: 0 },
+      { sentence: "She remained *skeptical* of the app's claims until she reviewed its privacy policy.", choices: ["Doubtful and questioning", "Immediately convinced", "Mildly indifferent", "Eager to invest"], answer: 0 },
+      { sentence: "The new firmware update made the older device *obsolete* almost overnight.", choices: ["No longer in use; outdated", "Significantly faster", "Easier to repair", "More widely available"], answer: 0 },
+      { sentence: "Their *tenacious* training schedule paid off during the 50-kilometer charity ride.", choices: ["Persistent and determined", "Occasional and relaxed", "Overly complicated", "Focused on speed alone"], answer: 0 },
+      { sentence: "A *faint* breeze off the lake cooled the riders along the shoreline.", choices: ["Slight and barely perceptible", "Gusty and unpredictable", "Warm and humid", "Steady and strong"], answer: 0 },
+      { sentence: "The architect proposed an *ingenious* solution that doubled natural light.", choices: ["Clever and inventive", "Expensive and lavish", "Traditional and safe", "Temporary and fragile"], answer: 0 },
+      { sentence: "We tried to *mitigate* the risk of knee strain by warming up for seven minutes.", choices: ["Make less severe or painful", "Completely ignore", "Measure precisely", "Accelerate rapidly"], answer: 0 },
+      { sentence: "The manual's *redundant* chapters repeated the same safety warnings three times.", choices: ["No longer needed; repetitive", "Essential and urgent", "Missing key diagrams", "Translated poorly"], answer: 0 },
+      { sentence: "His *aloof* demeanor at the meeting made it hard to tell if he supported the plan.", choices: ["Distant and uninvolved", "Warm and enthusiastic", "Nervous and talkative", "Assertive and direct"], answer: 0 },
+      { sentence: "The coach offered *constructive* advice that immediately improved my posture.", choices: ["Helpful and aimed at improvement", "Overly critical", "Unrelated to the task", "Based on guesswork"], answer: 0 },
+      { sentence: "A *versatile* tool kit lets you handle most roadside repairs without extra weight.", choices: ["Able to adapt to many uses", "Heavy and specialized", "Designed for one task", "Expensive to maintain"], answer: 0 },
+      { sentence: "The data revealed a *corroborating* trend that backed up our initial hypothesis.", choices: ["Confirming or supporting", "Contradicting", "Unrelated", "Exaggerating"], answer: 0 },
+      { sentence: "Her *eloquent* toast captured everyone's gratitude in just a few sentences.", choices: ["Fluent and persuasive", "Quiet and hesitant", "Long and rambling", "Humorous and brief"], answer: 0 },
+      { sentence: "The town's *vibrant* farmers' market draws cyclists from three neighboring counties.", choices: ["Full of energy and life", "Quiet and secluded", "Seasonal and small", "Historic and formal"], answer: 0 },
+      { sentence: "He gave a *cursory* glance at the map before realizing he had missed the turn.", choices: ["Hasty and not thorough", "Careful and prolonged", "Confused and anxious", "Expert and confident"], answer: 0 },
+      { sentence: "The policy was *revoked* after users raised serious concerns about data tracking.", choices: ["Officially canceled", "Quietly expanded", "Temporarily praised", "Submitted for review"], answer: 0 },
+      { sentence: "A *methodical* warm-up ensures every major joint is ready before you clip in.", choices: ["Orderly and systematic", "Spontaneous and random", "Brief and intense", "Optional and casual"], answer: 0 },
+      { sentence: "The speaker's *brevity* was appreciated by an audience eager for the Q&A.", choices: ["Concise use of words", "Deep technical knowledge", "Loud vocal projection", "Use of visual slides"], answer: 0 },
+      { sentence: "They reached an *amicable* agreement without needing outside mediators.", choices: ["Friendly and peaceable", "Reluctant and tense", "Legally binding only", "Delayed by months"], answer: 0 },
+      { sentence: "The *plausible* explanation fit every clue we had gathered so far.", choices: ["Seeming reasonable or probable", "Impossible to verify", "Cleverly disguised", "Widely rejected"], answer: 0 },
+      { sentence: "Keeping a *staunch* commitment to daily movement pays off over decades.", choices: ["Loyal and steadfast", "Flexible and occasional", "Secret and private", "Short-lived"], answer: 0 }
+    ];
+
+    // 30+ Brevity & Clarity items for Writing ("Sharp Edit")
+    const WRITING_BANK = [
+      { prompt: "Due to the fact that it was raining heavily, we decided to ride indoors.", choices: ["Because it was raining heavily, we rode indoors.", "Owing to the fact of heavy rain, we decided on riding indoors.", "In light of the heavy rain situation, we made a decision to ride indoors.", "It was raining heavily, and due to that fact we rode indoors."], answer: 0 },
+      { prompt: "At this point in time, we are not currently accepting any new subscriptions.", choices: ["We are not accepting new subscriptions right now.", "At the current point in time, new subscriptions are not being accepted.", "Currently, at this moment in time, we do not accept subscriptions.", "We have decided that at this point we are not accepting subscriptions."], answer: 0 },
+      { prompt: "She made a brief summary of the main points of the entire report.", choices: ["She summarized the report's main points.", "She created a brief summary regarding the main points of the report.", "She gave a short and brief summary of the entire report.", "A brief summary of the main points was made by her."], answer: 0 },
+      { prompt: "In order to stay sharp, it is necessary for you to practice on a daily basis.", choices: ["To stay sharp, practice daily.", "In order to maintain sharpness, daily practice is a necessity for you.", "Practicing on a daily basis is necessary in order to stay sharp.", "You must necessarily practice on a daily basis to stay sharp."], answer: 0 },
+      { prompt: "The final outcome of the race was completely unexpected by everyone.", choices: ["The race's outcome surprised everyone.", "The final end outcome of the race was unexpected by all.", "Everyone was completely surprised by the final outcome of the race.", "The race had a final outcome that nobody expected at all."], answer: 0 },
+      { prompt: "Please be sure to remember to export your local backup file.", choices: ["Remember to export your local backup.", "Please make sure that you remember to export your backup file.", "Be certain to not forget to export your local backup file.", "You should be sure to remember exporting your local backup."], answer: 0 },
+      { prompt: "There are many people who prefer apps that do not track their data.", choices: ["Many people prefer apps that don't track their data.", "There exist many people who have a preference for private apps.", "Apps that do not track data are preferred by many people out there.", "A large number of people are those who prefer non-tracking apps."], answer: 0 },
+      { prompt: "He spoke in a very loud voice so that the whole room could hear him.", choices: ["He spoke loudly so the whole room could hear.", "He used a very loud voice in order for the room to hear him.", "Speaking in a loud voice, he made sure the whole room heard.", "So that everyone could hear, he spoke with a very loud voice."], answer: 0 },
+      { prompt: "We need to come to a decision about the route before noon.", choices: ["We need to decide on the route before noon.", "A decision needs to be come to by us before noon.", "Before noon, we must arrive at a decision regarding the route.", "It is necessary for us to make a decision on the route by noon."], answer: 0 },
+      { prompt: "The bike chain was in need of a thorough cleaning and lubrication.", choices: ["The bike chain needed cleaning and lubrication.", "A thorough cleaning and lubrication was needed by the bike chain.", "The bike chain was in a state of needing cleaning and oil.", "Cleaning and lubrication were what the bike chain was in need of."], answer: 0 },
+      { prompt: "In the event that the screen dims, tap the Wake Lock button.", choices: ["If the screen dims, tap Wake Lock.", "In the case that the screen happens to dim, tap Wake Lock.", "Should the event occur that the screen dims, tap Wake Lock.", "When and if the screen dims, you should tap Wake Lock."], answer: 0 },
+      { prompt: "She has the ability to solve mental math problems very quickly.", choices: ["She solves mental math quickly.", "She possesses the ability to quickly solve mental math problems.", "Solving mental math problems quickly is an ability she has.", "She is able to have the ability to solve math quickly."], answer: 0 },
+      { prompt: "The two different routines are basically identical to each other.", choices: ["The two routines are nearly identical.", "Both of the two different routines are basically the same.", "These two distinct routines are identical to one another.", "Basically, the two different routines are identical."], answer: 0 },
+      { prompt: "Despite the fact that he was tired, he finished all seven stretches.", choices: ["Although tired, he finished all seven stretches.", "In spite of the fact of his tiredness, he finished seven stretches.", "Despite being in a tired state, all seven stretches were finished.", "Even with the fact that he was tired, he completed the stretches."], answer: 0 },
+      { prompt: "We collaborated together on a brand-new design for the dashboard.", choices: ["We collaborated on a new dashboard design.", "Together, we collaborated on a brand-new design for the dashboard.", "A brand-new dashboard design was collaborated on together by us.", "We worked in collaboration together on a new dashboard."], answer: 0 },
+      { prompt: "The reason why the app loads fast is because it has no trackers.", choices: ["The app loads fast because it has no trackers.", "The reason the app loads fast is due to having no trackers.", "Because of the reason of no trackers, the app loads fast.", "Having no trackers is the reason why the app loads so fast."], answer: 0 },
+      { prompt: "Each and every morning, I spend twenty minutes on the indoor trainer.", choices: ["Every morning, I spend twenty minutes on the indoor trainer.", "Each and every single morning, I ride the trainer for twenty minutes.", "On each and every morning, twenty minutes are spent on the trainer.", "I spend twenty minutes on the trainer each and every morning."], answer: 0 },
+      { prompt: "The instructions were written in a manner that was easy to follow.", choices: ["The instructions were easy to follow.", "The instructions had been written in an easy-to-follow manner.", "In a manner easy to follow, the instructions were written.", "It was easy to follow the manner in which instructions were written."], answer: 0 },
+      { prompt: "He made an adjustment to the handlebars prior to starting the ride.", choices: ["He adjusted the handlebars before starting the ride.", "Prior to the start of the ride, he made a handlebar adjustment.", "An adjustment to the handlebars was made by him before riding.", "Before he started the ride, he performed an adjustment on the bars."], answer: 0 },
+      { prompt: "Our primary goal is to completely eliminate all unnecessary clutter.", choices: ["Our goal is to eliminate clutter.", "Our main primary goal is the complete elimination of clutter.", "Eliminating all unnecessary clutter is our primary main goal.", "We have a primary goal of completely removing all clutter."], answer: 0 },
+      { prompt: "During the course of the winter, indoor cycling kept my legs strong.", choices: ["During winter, indoor cycling kept my legs strong.", "Over the course of the winter season, cycling kept me strong.", "Throughout the duration of winter, indoor cycling kept legs strong.", "Indoor cycling kept my legs strong during the course of winter."], answer: 0 },
+      { prompt: "It is important that you take a short break when your muscles feel tight.", choices: ["Take a short break when your muscles feel tight.", "It is of importance to take a short break for tight muscles.", "Taking a short break is important when muscles are feeling tight.", "When muscles feel tight, it is important that a break be taken."], answer: 0 },
+      { prompt: "The timer gives an audible chime sound halfway through the stretch.", choices: ["The timer chimes halfway through the stretch.", "An audible chime sound is given by the timer at the halfway mark.", "Halfway through the stretch, the timer emits an audible chime sound.", "The timer produces an audible sound of a chime halfway through."], answer: 0 },
+      { prompt: "In my personal opinion, a simple tool beats a bloated subscription.", choices: ["A simple tool beats a bloated subscription.", "In my own personal opinion, simple tools beat bloated ones.", "Personally, in my opinion, a simple tool is better than bloat.", "My personal opinion is that simple tools beat bloated subscriptions."], answer: 0 },
+      { prompt: "The vast majority of users never open half of the extra features.", choices: ["Most users never open half the extra features.", "A vast majority of the users never open half of the features.", "Half of the extra features are never opened by the vast majority.", "The large vast majority of users ignore half the extra features."], answer: 0 },
+      { prompt: "We will postpone the outdoor ride until a later date next week.", choices: ["We will postpone the outdoor ride until next week.", "The outdoor ride will be postponed until a later date next week.", "Until a later date next week, we will postpone the outdoor ride.", "We plan to postpone the ride to a later future date next week."], answer: 0 },
+      { prompt: "She was completely unaware of the fact that the file saved locally.", choices: ["She didn't know the file saved locally.", "She was totally unaware of the fact of the local file save.", "The fact that the file saved locally was unknown to her.", "She remained completely unaware that the file was saved locally."], answer: 0 },
+      { prompt: "Take a look at your weekly trends in order to spot steady progress.", choices: ["Check your weekly trends to spot steady progress.", "Take a look at weekly trends in order to be able to spot progress.", "In order to spot steady progress, take a look at weekly trends.", "Weekly trends should be looked at in order to spot progress."], answer: 0 },
+      { prompt: "The app works offline without the need for an internet connection.", choices: ["The app works offline.", "The app works offline and has no need for an internet connection.", "Without needing an internet connection, the app works offline.", "An internet connection is not needed for the app to work offline."], answer: 0 },
+      { prompt: "For the purpose of clarity, we removed every unnecessary menu item.", choices: ["For clarity, we removed every unnecessary menu item.", "With the purpose of clarity in mind, we removed menu items.", "Every unnecessary menu item was removed for the purpose of clarity.", "We removed extra menu items for the sole purpose of clarity."], answer: 0 }
+    ];
+
+    /* =========================================================================
+       2. LOCAL-FIRST STATE MANAGEMENT
+       ========================================================================= */
+
+    const STORAGE_KEY = 'dailySharp_v1';
+
+    function getTodayKey() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getDayOfYear() {
+      const now = new Date();
+      const start = new Date(now.getFullYear(), 0, 0);
+      const diff = now - start;
+      return Math.floor(diff / (1000 * 60 * 60 * 24));
+    }
+
+    function getDefaultState() {
+      return {
+        version: 1,
+        settings: {
+          holdDuration: 60,
+          transitionDuration: 5,
+          chimesEnabled: true,
+          voiceEnabled: true,
+          promptOffset: 0
+        },
+        days: {
+          // "YYYY-MM-DD": { mindsetDone: bool, reflection: "", stretchDone: bool, gamesPlayed: [], bikeDone: bool }
+        },
+        epq: {
+          math: { score: 2500, sessions: 0, best: 0 },
+          reading: { score: 2500, sessions: 0, best: 0 },
+          memory: { score: 2500, sessions: 0, best: 0 },
+          writing: { score: 2500, sessions: 0, best: 0 }
+        },
+        stats: {
+          totalStretchMinutes: 0,
+          totalGameSessions: 0
+        }
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        // Merge safely with defaults
+        const def = getDefaultState();
+        return {
+          ...def,
+          ...parsed,
+          settings: { ...def.settings, ...(parsed.settings || {}) },
+          epq: {
+            math: { ...def.epq.math, ...(parsed.epq?.math || {}) },
+            reading: { ...def.epq.reading, ...(parsed.epq?.reading || {}) },
+            memory: { ...def.epq.memory, ...(parsed.epq?.memory || {}) },
+            writing: { ...def.epq.writing, ...(parsed.epq?.writing || {}) }
+          },
+          stats: { ...def.stats, ...(parsed.stats || {}) },
+          days: parsed.days || {}
+        };
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Storage full — export a JSON backup.');
+      }
+    }
+
+    function getTodayRecord() {
+      const key = getTodayKey();
+      if (!state.days[key]) {
+        state.days[key] = {
+          mindsetDone: false,
+          reflection: '',
+          stretchDone: false,
+          gamesPlayed: [],
+          bikeDone: false
+        };
+      }
+      return state.days[key];
+    }
+
+    function calculateStreak() {
+      let streak = 0;
+      const d = new Date();
+      for (let i = 0; i < 365; i++) {
+        const check = new Date(d);
+        check.setDate(d.getDate() - i);
+        const key = `${check.getFullYear()}-${String(check.getMonth() + 1).padStart(2, '0')}-${String(check.getDate()).padStart(2, '0')}`;
+        const rec = state.days[key];
+        const hasActivity = rec && (rec.mindsetDone || rec.stretchDone || (rec.gamesPlayed && rec.gamesPlayed.length > 0) || rec.bikeDone);
+        if (hasActivity) {
+          streak++;
+        } else if (i === 0) {
+          // Today hasn't started yet; check yesterday
+          continue;
+        } else {
+          break;
+        }
+      }
+      return streak;
+    }
+
+    /* =========================================================================
+       3. UI HELPERS, NAVIGATION & TOASTS
+       ========================================================================= */
+
+    let currentTab = 'today';
+
+    function switchTab(tabName) {
+      currentTab = tabName;
+      ['today', 'stretch', 'brain', 'epq'].forEach(t => {
+        const el = document.getElementById(`tab-${t}`);
+        if (el) el.classList.toggle('hidden', t !== tabName);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('text-[#38BDF8]', active);
+        btn.classList.toggle('bg-[#38BDF8]/10', active);
+        btn.classList.toggle('text-gray-400', !active);
+      });
+
+      if (tabName === 'today') renderToday();
+      if (tabName === 'stretch') renderStretchUI();
+      if (tabName === 'brain') renderBrainMenuBadges();
+      if (tabName === 'epq') renderEPQ();
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    /* =========================================================================
+       4. TAB 1: TODAY (MORNING LOOP)
+       ========================================================================= */
+
+    function renderHeader() {
+      const now = new Date();
+      document.getElementById('header-date').textContent = now.toLocaleDateString('en-US', {
+        weekday: 'long', month: 'short', day: 'numeric'
+      });
+      const streak = calculateStreak();
+      document.getElementById('header-streak').textContent = `${streak}d`;
+    }
+
+    function renderToday() {
+      renderHeader();
+      const rec = getTodayRecord();
+
+      // Prompt
+      const promptIdx = (getDayOfYear() + (state.settings.promptOffset || 0)) % MINDSET_PROMPTS.length;
+      document.getElementById('mindset-prompt-text').textContent = `"${MINDSET_PROMPTS[promptIdx]}"`;
+
+      // Reflection textarea
+      const noteEl = document.getElementById('mindset-note');
+      if (document.activeElement !== noteEl) {
+        noteEl.value = rec.reflection || '';
+      }
+
+      // Mindset button
+      const mindsetBtn = document.getElementById('btn-toggle-mindset');
+      if (rec.mindsetDone) {
+        mindsetBtn.className = 'w-full min-h-[48px] rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition active:scale-[0.98] bg-[#2ED3B7]/20 text-[#2ED3B7] border border-[#2ED3B7]/40';
+        mindsetBtn.innerHTML = '✓ Mindset Complete';
+      } else {
+        mindsetBtn.className = 'w-full min-h-[48px] rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition active:scale-[0.98] bg-[#38BDF8] hover:bg-[#0ea5e9] text-[#0F1117]';
+        mindsetBtn.innerHTML = 'Complete Mindset';
+      }
+
+      // Stretch status
+      const stretchIcon = document.getElementById('today-stretch-icon');
+      const stretchStatus = document.getElementById('today-stretch-status');
+      if (rec.stretchDone) {
+        stretchIcon.className = 'w-10 h-10 rounded-xl bg-[#2ED3B7]/20 text-[#2ED3B7] flex items-center justify-center font-bold shrink-0';
+        stretchIcon.textContent = '✓';
+        stretchStatus.textContent = 'Completed today · Great mobility work';
+      } else {
+        stretchIcon.className = 'w-10 h-10 rounded-xl bg-[#222634] text-gray-300 flex items-center justify-center font-bold shrink-0';
+        stretchIcon.textContent = '2';
+        stretchStatus.textContent = `7 standing stretches · ${Math.round((STRETCHES.length * state.settings.holdDuration) / 60)} min`;
+      }
+
+      // Brain status
+      const gamesCount = (rec.gamesPlayed || []).length;
+      const brainDone = gamesCount >= 1;
+      const brainIcon = document.getElementById('today-brain-icon');
+      const brainStatus = document.getElementById('today-brain-status');
+      const brainBonus = document.getElementById('today-brain-bonus');
+      if (brainDone) {
+        brainIcon.className = 'w-10 h-10 rounded-xl bg-[#7C6BFF]/20 text-[#7C6BFF] flex items-center justify-center font-bold shrink-0';
+        brainIcon.textContent = '✓';
+      } else {
+        brainIcon.className = 'w-10 h-10 rounded-xl bg-[#222634] text-gray-300 flex items-center justify-center font-bold shrink-0';
+        brainIcon.textContent = '3';
+      }
+      brainStatus.textContent = `${gamesCount}/4 games played today`;
+      brainBonus.classList.toggle('hidden', gamesCount < 4);
+
+      // Bike Ride toggle
+      const bikeIcon = document.getElementById('today-bike-icon');
+      const bikeStatus = document.getElementById('today-bike-status');
+      const bikeBtn = document.getElementById('btn-toggle-bike');
+      if (rec.bikeDone) {
+        bikeIcon.className = 'w-10 h-10 rounded-xl bg-[#38BDF8]/20 text-[#38BDF8] flex items-center justify-center font-bold shrink-0';
+        bikeIcon.textContent = '✓';
+        bikeStatus.textContent = 'Ride logged for today!';
+        bikeBtn.className = 'min-h-[48px] px-4 rounded-xl bg-[#38BDF8]/20 text-[#38BDF8] border border-[#38BDF8]/40 font-semibold text-sm transition active:scale-95 shrink-0';
+        bikeBtn.textContent = 'Done ✓';
+      } else {
+        bikeIcon.className = 'w-10 h-10 rounded-xl bg-[#222634] text-gray-300 flex items-center justify-center font-bold shrink-0';
+        bikeIcon.textContent = '4';
+        bikeStatus.textContent = 'Tap to log today\'s ride';
+        bikeBtn.className = 'min-h-[48px] px-4 rounded-xl bg-[#222634] hover:bg-[#2A2F40] text-gray-200 font-semibold text-sm transition active:scale-95 shrink-0';
+        bikeBtn.textContent = 'Mark Done';
+      }
+
+      // Overall Progress Bar
+      const completedCount = [rec.mindsetDone, rec.stretchDone, brainDone, rec.bikeDone].filter(Boolean).length;
+      document.getElementById('today-progress-text').textContent = `${completedCount} / 4 Complete`;
+      document.getElementById('today-progress-bar').style.width = `${(completedCount / 4) * 100}%`;
+    }
+
+    document.getElementById('btn-next-prompt').addEventListener('click', () => {
+      state.settings.promptOffset = (state.settings.promptOffset || 0) + 1;
+      saveState();
+      renderToday();
+    });
+
+    document.getElementById('mindset-note').addEventListener('input', (e) => {
+      const rec = getTodayRecord();
+      rec.reflection = e.target.value;
+      saveState();
+    });
+
+    document.getElementById('btn-toggle-mindset').addEventListener('click', () => {
+      const rec = getTodayRecord();
+      rec.mindsetDone = !rec.mindsetDone;
+      saveState();
+      renderToday();
+      if (rec.mindsetDone) showToast('Morning Mindset complete!');
+    });
+
+    document.getElementById('btn-toggle-bike').addEventListener('click', () => {
+      const rec = getTodayRecord();
+      rec.bikeDone = !rec.bikeDone;
+      saveState();
+      renderToday();
+      if (rec.bikeDone) showToast('20-Min Bike Ride logged!');
+    });
+
+    /* =========================================================================
+       5. TAB 2: STRETCH TIMER (WAKE LOCK + WEB AUDIO + SPEECH)
+       ========================================================================= */
+
+    let audioCtx = null;
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, duration, type = 'sine', volume = 0.16, delay = 0) {
+      if (!state.settings.chimesEnabled || !audioCtx) return;
+      try {
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      } catch (e) {}
+    }
+
+    function chimeStart() {
+      playTone(523.25, 0.25, 'sine', 0.18, 0);
+      playTone(659.25, 0.35, 'sine', 0.18, 0.12);
+    }
+
+    function chimeSwitchSides() {
+      playTone(587.33, 0.18, 'triangle', 0.2, 0);
+      playTone(783.99, 0.28, 'triangle', 0.2, 0.16);
+    }
+
+    function chimeTick() {
+      playTone(440, 0.09, 'sine', 0.12, 0);
+    }
+
+    function chimeComplete() {
+      playTone(523.25, 0.3, 'sine', 0.18, 0);
+      playTone(659.25, 0.3, 'sine', 0.18, 0.12);
+      playTone(783.99, 0.45, 'sine', 0.2, 0.24);
+      playTone(1046.5, 0.6, 'sine', 0.16, 0.38);
+    }
+
+    function speakText(text) {
+      if (!state.settings.voiceEnabled || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.rate = 1.0;
+        utter.pitch = 1.0;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    // Screen Wake Lock
+    let wakeLock = null;
+    async function requestWakeLock() {
+      if (!('wakeLock' in navigator)) return;
+      try {
+        wakeLock = await navigator.wakeLock.request('screen');
+        document.getElementById('wakelock-badge').classList.remove('hidden');
+        wakeLock.addEventListener('release', () => {
+          document.getElementById('wakelock-badge').classList.add('hidden');
+        });
+      } catch (e) {}
+    }
+
+    function releaseWakeLock() {
+      if (wakeLock) {
+        wakeLock.release().catch(() => {});
+        wakeLock = null;
+      }
+      document.getElementById('wakelock-badge').classList.add('hidden');
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && stretchState.running) {
+        requestWakeLock();
+      }
+    });
+
+    // Timer State
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 88; // ~552.92
+    let stretchInterval = null;
+    let stretchState = {
+      index: 0,
+      phase: 'ready', // 'ready' | 'active' | 'transition' | 'complete'
+      remaining: state.settings.holdDuration,
+      running: false,
+      switchedThisStretch: false
+    };
+
+    function formatClock(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function renderStretchUI() {
+      const s = STRETCHES[stretchState.index];
+      const next = STRETCHES[stretchState.index + 1];
+      const total = stretchState.phase === 'transition'
+        ? state.settings.transitionDuration
+        : state.settings.holdDuration;
+
+      document.getElementById('stretch-step-pill').textContent = `Stretch ${stretchState.index + 1} of ${STRETCHES.length}`;
+      document.getElementById('stretch-name').textContent = s.name;
+      document.getElementById('stretch-cue').textContent = s.cue;
+      document.getElementById('stretch-up-next').textContent = next ? next.name : 'Routine Complete';
+      document.getElementById('timer-display').textContent = formatClock(stretchState.remaining);
+
+      // Side indicator
+      const sidePill = document.getElementById('stretch-side-pill');
+      if (s.switchSides && stretchState.phase !== 'transition') {
+        sidePill.classList.remove('hidden');
+        const half = Math.floor(state.settings.holdDuration / 2);
+        if (stretchState.remaining <= half && stretchState.phase === 'active') {
+          sidePill.textContent = 'Right Side';
+          sidePill.className = 'text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-400/20 text-amber-300';
+        } else {
+          sidePill.textContent = 'Left Side';
+          sidePill.className = 'text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-[#38BDF8]/15 text-[#38BDF8]';
+        }
+      } else {
+        sidePill.classList.add('hidden');
+      }
+
+      // Phase label & ring color
+      const phaseEl = document.getElementById('timer-phase-label');
+      const ringEl = document.getElementById('timer-ring');
+      if (stretchState.phase === 'transition') {
+        phaseEl.textContent = 'GET READY';
+        phaseEl.className = 'text-xs font-bold uppercase tracking-widest text-amber-400 mb-1';
+        ringEl.setAttribute('stroke', '#FFB020');
+      } else if (stretchState.phase === 'complete') {
+        phaseEl.textContent = 'COMPLETE';
+        phaseEl.className = 'text-xs font-bold uppercase tracking-widest text-[#2ED3B7] mb-1';
+        ringEl.setAttribute('stroke', '#2ED3B7');
+      } else if (stretchState.running) {
+        phaseEl.textContent = 'HOLD';
+        phaseEl.className = 'text-xs font-bold uppercase tracking-widest text-[#2ED3B7] mb-1';
+        ringEl.setAttribute('stroke', '#2ED3B7');
+      } else {
+        phaseEl.textContent = stretchState.phase === 'ready' ? 'READY' : 'PAUSED';
+        phaseEl.className = 'text-xs font-bold uppercase tracking-widest text-gray-400 mb-1';
+        ringEl.setAttribute('stroke', '#38BDF8');
+      }
+
+      // Ring offset
+      const progress = total > 0 ? stretchState.remaining / total : 0;
+      const offset = RING_CIRCUMFERENCE * (1 - progress);
+      ringEl.style.strokeDasharray = RING_CIRCUMFERENCE;
+      ringEl.style.strokeDashoffset = offset;
+
+      // Play/Pause button
+      const toggleBtn = document.getElementById('btn-stretch-toggle');
+      if (stretchState.running) {
+        toggleBtn.innerHTML = '⏸ Pause';
+        toggleBtn.className = 'col-span-2 min-h-[52px] rounded-xl bg-amber-400 hover:bg-amber-300 text-[#0F1117] font-extrabold text-base flex items-center justify-center gap-2 transition active:scale-95 shadow-lg';
+      } else {
+        toggleBtn.innerHTML = stretchState.phase === 'complete' ? '↻ Restart' : '▶ Start';
+        toggleBtn.className = 'col-span-2 min-h-[52px] rounded-xl bg-[#2ED3B7] hover:bg-[#26bfa4] text-[#0F1117] font-extrabold text-base flex items-center justify-center gap-2 transition active:scale-95 shadow-lg';
+      }
+
+      // Chime & Voice buttons
+      document.getElementById('btn-toggle-chimes').textContent = `🔔 Chimes: ${state.settings.chimesEnabled ? 'On' : 'Off'}`;
+      document.getElementById('btn-toggle-voice').textContent = `🗣️ Voice: ${state.settings.voiceEnabled ? 'On' : 'Off'}`;
+
+      // Sequence list
+      const listEl = document.getElementById('stretch-list');
+      listEl.innerHTML = STRETCHES.map((item, idx) => {
+        const isCurrent = idx === stretchState.index;
+        const isDone = idx < stretchState.index || stretchState.phase === 'complete';
+        return `
+          <button onclick="jumpToStretch(${idx})" class="w-full text-left px-3.5 py-3 rounded-xl border flex items-center justify-between transition ${
+            isCurrent
+              ? 'bg-[#2ED3B7]/10 border-[#2ED3B7]/50 text-white'
+              : 'bg-[#0F1117] border-[#2A2F40] text-gray-300 hover:bg-[#222634]'
+          }">
+            <div class="flex items-center gap-3">
+              <span class="w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center ${
+                isDone ? 'bg-[#2ED3B7]/20 text-[#2ED3B7]' : isCurrent ? 'bg-[#2ED3B7] text-[#0F1117]' : 'bg-[#222634] text-gray-400'
+              }">${isDone ? '✓' : idx + 1}</span>
+              <div>
+                <p class="text-sm font-semibold leading-tight">${item.name}</p>
+                <p class="text-[11px] text-gray-400">${item.switchSides ? 'Switch sides halfway' : 'Continuous hold'}</p>
+              </div>
+            </div>
+            <span class="text-xs font-bold text-gray-400 tabular-nums">${state.settings.holdDuration}s</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function startStretchTimer() {
+      initAudio();
+      if (stretchState.phase === 'complete') {
+        resetStretchTimer();
+      }
+      if (stretchState.phase === 'ready') {
+        stretchState.phase = 'active';
+        stretchState.remaining = state.settings.holdDuration;
+        stretchState.switchedThisStretch = false;
+        chimeStart();
+        speakText(STRETCHES[stretchState.index].name);
+      }
+      stretchState.running = true;
+      requestWakeLock();
+      renderStretchUI();
+
+      clearInterval(stretchInterval);
+      stretchInterval = setInterval(tickStretchTimer, 1000);
+    }
+
+    function pauseStretchTimer() {
+      stretchState.running = false;
+      clearInterval(stretchInterval);
+      releaseWakeLock();
+      renderStretchUI();
+    }
+
+    function tickStretchTimer() {
+      if (!stretchState.running) return;
+      stretchState.remaining--;
+
+      const currentStretch = STRETCHES[stretchState.index];
+
+      if (stretchState.phase === 'active') {
+        // Halfway switch sides
+        const half = Math.floor(state.settings.holdDuration / 2);
+        if (currentStretch.switchSides && stretchState.remaining === half && !stretchState.switchedThisStretch) {
+          stretchState.switchedThisStretch = true;
+          chimeSwitchSides();
+          speakText('Switch sides');
+        }
+
+        // Soft 3-2-1 countdown ticks
+        if (stretchState.remaining > 0 && stretchState.remaining <= 3) {
+          chimeTick();
+        }
+
+        if (stretchState.remaining <= 0) {
+          // Move to next stretch or finish
+          if (stretchState.index < STRETCHES.length - 1) {
+            stretchState.index++;
+            stretchState.phase = 'transition';
+            stretchState.remaining = state.settings.transitionDuration;
+            stretchState.switchedThisStretch = false;
+            chimeTick();
+            speakText(`Next up: ${STRETCHES[stretchState.index].name}`);
+          } else {
+            finishStretchRoutine();
+          }
+        }
+      } else if (stretchState.phase === 'transition') {
+        if (stretchState.remaining > 0 && stretchState.remaining <= 3) {
+          chimeTick();
+        }
+        if (stretchState.remaining <= 0) {
+          stretchState.phase = 'active';
+          stretchState.remaining = state.settings.holdDuration;
+          chimeStart();
+        }
+      }
+
+      renderStretchUI();
+    }
+
+    function finishStretchRoutine() {
+      stretchState.running = false;
+      stretchState.phase = 'complete';
+      stretchState.remaining = 0;
+      clearInterval(stretchInterval);
+      releaseWakeLock();
+      chimeComplete();
+      speakText('Routine complete. Great work.');
+
+      // Mark today complete & log minutes
+      const rec = getTodayRecord();
+      rec.stretchDone = true;
+      state.stats.totalStretchMinutes += Math.round((STRETCHES.length * state.settings.holdDuration) / 60);
+      saveState();
+      renderHeader();
+      showToast('7-Stretch Routine Complete!');
+    }
+
+    function resetStretchTimer() {
+      pauseStretchTimer();
+      stretchState = {
+        index: 0,
+        phase: 'ready',
+        remaining: state.settings.holdDuration,
+        running: false,
+        switchedThisStretch: false
+      };
+      renderStretchUI();
+    }
+
+    function jumpToStretch(idx) {
+      const wasRunning = stretchState.running;
+      stretchState.index = idx;
+      stretchState.phase = wasRunning ? 'active' : 'ready';
+      stretchState.remaining = state.settings.holdDuration;
+      stretchState.switchedThisStretch = false;
+      if (wasRunning) {
+        chimeStart();
+        speakText(STRETCHES[idx].name);
+      }
+      renderStretchUI();
+    }
+
+    document.getElementById('btn-stretch-toggle').addEventListener('click', () => {
+      if (stretchState.running) pauseStretchTimer();
+      else startStretchTimer();
+    });
+
+    document.getElementById('btn-stretch-prev').addEventListener('click', () => {
+      if (stretchState.index > 0) jumpToStretch(stretchState.index - 1);
+      else jumpToStretch(0);
+    });
+
+    document.getElementById('btn-stretch-skip').addEventListener('click', () => {
+      if (stretchState.index < STRETCHES.length - 1) jumpToStretch(stretchState.index + 1);
+      else finishStretchRoutine();
+    });
+
+    document.getElementById('btn-stretch-reset').addEventListener('click', resetStretchTimer);
+
+    document.getElementById('btn-toggle-chimes').addEventListener('click', () => {
+      state.settings.chimesEnabled = !state.settings.chimesEnabled;
+      saveState();
+      renderStretchUI();
+    });
+
+    document.getElementById('btn-toggle-voice').addEventListener('click', () => {
+      state.settings.voiceEnabled = !state.settings.voiceEnabled;
+      saveState();
+      renderStretchUI();
+    });
+
+    // Edit Times Modal
+    function renderEditTimesModal() {
+      document.querySelectorAll('.opt-hold').forEach(btn => {
+        const active = Number(btn.dataset.val) === state.settings.holdDuration;
+        btn.className = `opt-hold min-h-[44px] rounded-xl border text-sm font-bold transition ${
+          active ? 'bg-[#2ED3B7]/20 border-[#2ED3B7] text-[#2ED3B7]' : 'bg-[#0F1117] border-[#2A2F40] text-gray-300'
+        }`;
+      });
+      document.querySelectorAll('.opt-trans').forEach(btn => {
+        const active = Number(btn.dataset.val) === state.settings.transitionDuration;
+        btn.className = `opt-trans min-h-[44px] rounded-xl border text-sm font-bold transition ${
+          active ? 'bg-[#2ED3B7]/20 border-[#2ED3B7] text-[#2ED3B7]' : 'bg-[#0F1117] border-[#2A2F40] text-gray-300'
+        }`;
+      });
+    }
+
+    document.getElementById('btn-edit-times').addEventListener('click', () => {
+      renderEditTimesModal();
+      openModal('modal-edit-times');
+    });
+
+    document.querySelectorAll('.opt-hold').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.settings.holdDuration = Number(btn.dataset.val);
+        saveState();
+        resetStretchTimer();
+        renderEditTimesModal();
+      });
+    });
+
+    document.querySelectorAll('.opt-trans').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.settings.transitionDuration = Number(btn.dataset.val);
+        saveState();
+        renderEditTimesModal();
+      });
+    });
+
+    /* =========================================================================
+       6. TAB 3: BRAIN (4 ELEVATE-STYLE COGNITIVE GAMES)
+       ========================================================================= */
+
+    const GAME_META = {
+      math: { name: 'Quick Calc', label: 'Math', color: '#7C6BFF', icon: '∑' },
+      reading: { name: 'Word Precision', label: 'Reading', color: '#FF4D8D', icon: 'Aa' },
+      memory: { name: 'Pattern Matrix', label: 'Memory', color: '#FFB020', icon: '⊞' },
+      writing: { name: 'Sharp Edit', label: 'Writing', color: '#2ED3B7', icon: '✎' }
+    };
+
+    let activeGame = null;
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function renderBrainMenuBadges() {
+      const rec = getTodayRecord();
+      const played = rec.gamesPlayed || [];
+      ['math', 'reading', 'memory', 'writing'].forEach(key => {
+        const el = document.getElementById(`badge-done-${key}`);
+        if (played.includes(key)) {
+          el.textContent = 'Done ✓';
+          el.className = 'text-xs font-bold text-[#2ED3B7]';
+        } else {
+          el.textContent = 'Play →';
+          el.className = 'text-xs font-bold text-gray-400';
+        }
+      });
+    }
+
+    function exitGame() {
+      activeGame = null;
+      document.getElementById('brain-arena').classList.add('hidden');
+      document.getElementById('brain-summary').classList.add('hidden');
+      document.getElementById('brain-menu').classList.remove('hidden');
+      renderBrainMenuBadges();
+    }
+
+    function startGame(type) {
+      initAudio();
+      const meta = GAME_META[type];
+      document.getElementById('brain-menu').classList.add('hidden');
+      document.getElementById('brain-summary').classList.add('hidden');
+      document.getElementById('brain-arena').classList.remove('hidden');
+
+      const badge = document.getElementById('game-title-badge');
+      badge.textContent = `${meta.label} · ${meta.name}`;
+      badge.style.backgroundColor = `${meta.color}26`;
+      badge.style.color = meta.color;
+
+      const prog = document.getElementById('game-progress-bar');
+      prog.style.backgroundColor = meta.color;
+      prog.style.width = '0%';
+
+      if (type === 'math') {
+        activeGame = {
+          type,
+          round: 0,
+          totalRounds: 10,
+          score: 0,
+          correct: 0,
+          roundStart: Date.now(),
+          questions: generateMathQuestions(10)
+        };
+        renderQuizRound();
+      } else if (type === 'reading') {
+        activeGame = {
+          type,
+          round: 0,
+          totalRounds: 8,
+          score: 0,
+          correct: 0,
+          roundStart: Date.now(),
+          questions: shuffle(READING_BANK).slice(0, 8)
+        };
+        renderQuizRound();
+      } else if (type === 'writing') {
+        activeGame = {
+          type,
+          round: 0,
+          totalRounds: 8,
+          score: 0,
+          correct: 0,
+          roundStart: Date.now(),
+          questions: shuffle(WRITING_BANK).slice(0, 8)
+        };
+        renderQuizRound();
+      } else if (type === 'memory') {
+        activeGame = {
+          type,
+          round: 0,
+          totalRounds: 6,
+          score: 0,
+          correct: 0,
+          locked: true
+        };
+        startMemoryRound();
+      }
+    }
+
+    // Procedural Math Generator
+    function generateMathQuestions(count) {
+      const qs = [];
+      for (let i = 0; i < count; i++) {
+        const mode = Math.floor(Math.random() * 4);
+        let prompt = '', ans = 0;
+        if (mode === 0) {
+          // Addition
+          const a = 14 + Math.floor(Math.random() * 75);
+          const b = 12 + Math.floor(Math.random() * 68);
+          prompt = `${a} + ${b}`;
+          ans = a + b;
+        } else if (mode === 1) {
+          // Subtraction
+          const a = 45 + Math.floor(Math.random() * 90);
+          const b = 11 + Math.floor(Math.random() * (a - 15));
+          prompt = `${a} − ${b}`;
+          ans = a - b;
+        } else if (mode === 2) {
+          // Multiplication
+          const a = 6 + Math.floor(Math.random() * 11);
+          const b = 4 + Math.floor(Math.random() * 9);
+          prompt = `${a} × ${b}`;
+          ans = a * b;
+        } else {
+          // Clean Percentages (10%, 15%, 20%, 25%, 50%)
+          const pcts = [10, 15, 20, 25, 50];
+          const p = pcts[Math.floor(Math.random() * pcts.length)];
+          const bases = p === 15 ? [40, 60, 80, 120, 200] : [40, 60, 80, 100, 120, 160, 200, 240];
+          const base = bases[Math.floor(Math.random() * bases.length)];
+          prompt = `${p}% of ${base}`;
+          ans = (p / 100) * base;
+        }
+
+        // Generate 3 plausible distractors
+        const opts = new Set([ans]);
+        const offsets = [-10, -6, -4, -3, -2, -1, 1, 2, 3, 4, 6, 10];
+        while (opts.size < 4) {
+          const off = offsets[Math.floor(Math.random() * offsets.length)];
+          const cand = ans + off;
+          if (cand > 0) opts.add(cand);
+        }
+        const choices = shuffle([...opts]).map(String);
+        qs.push({ prompt, choices, answer: choices.indexOf(String(ans)) });
+      }
+      return qs;
+    }
+
+    function renderQuizRound() {
+      const g = activeGame;
+      const q = g.questions[g.round];
+      g.roundStart = Date.now();
+      g.locked = false;
+
+      document.getElementById('game-score-live').textContent = `${g.score} pts`;
+      document.getElementById('game-progress-bar').style.width = `${(g.round / g.totalRounds) * 100}%`;
+
+      let promptHtml = '';
+      if (g.type === 'math') {
+        promptHtml = `
+          <div class="text-center py-6">
+            <p class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Round ${g.round + 1} of ${g.totalRounds}</p>
+            <p class="text-4xl font-extrabold text-white tracking-tight">${q.prompt}</p>
+          </div>
+        `;
+      } else if (g.type === 'reading') {
+        const formatted = q.sentence.replace(/\*(.*?)\*/g, '<span class="text-[#FF4D8D] font-bold underline decoration-[#FF4D8D]/50 underline-offset-4">$1</span>');
+        promptHtml = `
+          <div class="py-2">
+            <p class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Round ${g.round + 1} of ${g.totalRounds} · Pick closest meaning</p>
+            <p class="text-base text-gray-100 leading-relaxed font-medium bg-[#0F1117] border border-[#2A2F40] rounded-xl p-4">${formatted}</p>
+          </div>
+        `;
+      } else if (g.type === 'writing') {
+        promptHtml = `
+          <div class="py-2">
+            <p class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Round ${g.round + 1} of ${g.totalRounds} · Pick clearest rewrite</p>
+            <p class="text-sm text-gray-200 leading-relaxed font-medium bg-[#0F1117] border border-[#2A2F40] rounded-xl p-4">"${q.prompt}"</p>
+          </div>
+        `;
+      }
+
+      // Shuffle choices while tracking correct answer
+      const indexedChoices = q.choices.map((text, idx) => ({ text, isCorrect: idx === q.answer }));
+      const shuffledChoices = shuffle(indexedChoices);
+      g.currentChoices = shuffledChoices;
+
+      const stage = document.getElementById('game-stage');
+      stage.innerHTML = `
+        <div>${promptHtml}</div>
+        <div class="grid ${g.type === 'math' ? 'grid-cols-2' : 'grid-cols-1'} gap-2.5 mt-4">
+          ${shuffledChoices.map((c, idx) => `
+            <button onclick="handleQuizAnswer(${idx}, this)" class="quiz-opt min-h-[54px] px-4 py-3 rounded-xl bg-[#0F1117] hover:bg-[#222634] border border-[#2A2F40] text-left ${g.type === 'math' ? 'text-center text-lg font-extrabold' : 'text-sm font-medium'} text-gray-100 transition active:scale-[0.98]">
+              ${c.text}
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function handleQuizAnswer(idx, btnEl) {
+      const g = activeGame;
+      if (!g || g.locked) return;
+      g.locked = true;
+
+      const chosen = g.currentChoices[idx];
+      const elapsedSec = (Date.now() - g.roundStart) / 1000;
+      const buttons = document.querySelectorAll('.quiz-opt');
+
+      if (chosen.isCorrect) {
+        g.correct++;
+        // Base points + speed bonus
+        const speedBonus = Math.max(0, Math.round((8 - elapsedSec) * 15));
+        g.score += 100 + speedBonus;
+        btnEl.classList.remove('bg-[#0F1117]', 'border-[#2A2F40]');
+        btnEl.classList.add('bg-emerald-500/20', 'border-emerald-400', 'text-emerald-300');
+        playTone(659.25, 0.14, 'sine', 0.14);
+      } else {
+        btnEl.classList.remove('bg-[#0F1117]', 'border-[#2A2F40]');
+        btnEl.classList.add('bg-red-500/20', 'border-red-400', 'text-red-300');
+        // Highlight correct
+        g.currentChoices.forEach((c, i) => {
+          if (c.isCorrect && buttons[i]) {
+            buttons[i].classList.add('bg-emerald-500/15', 'border-emerald-400/70', 'text-emerald-300');
+          }
+        });
+        playTone(220, 0.2, 'sawtooth', 0.1);
+      }
+
+      document.getElementById('game-score-live').textContent = `${g.score} pts`;
+
+      setTimeout(() => {
+        if (!activeGame) return;
+        g.round++;
+        if (g.round < g.totalRounds) {
+          renderQuizRound();
+        } else {
+          finishGame();
+        }
+      }, 650);
+    }
+
+    // Memory Game ("Pattern Matrix")
+    function startMemoryRound() {
+      const g = activeGame;
+      const configs = [
+        { grid: 3, tiles: 3 },
+        { grid: 3, tiles: 4 },
+        { grid: 3, tiles: 5 },
+        { grid: 4, tiles: 4 },
+        { grid: 4, tiles: 5 },
+        { grid: 4, tiles: 6 }
+      ];
+      const cfg = configs[g.round];
+      const totalCells = cfg.grid * cfg.grid;
+      const targetSet = new Set();
+      while (targetSet.size < cfg.tiles) {
+        targetSet.add(Math.floor(Math.random() * totalCells));
+      }
+
+      g.cfg = cfg;
+      g.targets = [...targetSet];
+      g.picked = new Set();
+      g.locked = true;
+
+      document.getElementById('game-score-live').textContent = `${g.score} pts`;
+      document.getElementById('game-progress-bar').style.width = `${(g.round / g.totalRounds) * 100}%`;
+
+      const stage = document.getElementById('game-stage');
+      stage.innerHTML = `
+        <div class="text-center mb-3">
+          <p class="text-xs font-semibold uppercase tracking-wider text-gray-400">Round ${g.round + 1} of ${g.totalRounds}</p>
+          <p id="memory-instruction" class="text-sm font-bold text-amber-400 mt-1">Memorize the highlighted tiles...</p>
+        </div>
+        <div id="memory-grid" class="grid gap-2.5 mx-auto w-full max-w-[280px]" style="grid-template-columns: repeat(${cfg.grid}, minmax(0, 1fr));">
+          ${Array.from({ length: totalCells }).map((_, i) => `
+            <button data-cell="${i}" onclick="handleMemoryTap(${i}, this)" class="memory-tile aspect-square rounded-xl border ${
+              targetSet.has(i) ? 'bg-[#FFB020] border-[#FFB020]' : 'bg-[#0F1117] border-[#2A2F40]'
+            }"></button>
+          `).join('')}
+        </div>
+        <div class="h-4"></div>
+      `;
+
+      // Hide pattern after 1.8s
+      setTimeout(() => {
+        if (!activeGame || activeGame.type !== 'memory') return;
+        document.querySelectorAll('#memory-grid button').forEach(btn => {
+          btn.className = 'memory-tile aspect-square rounded-xl border bg-[#0F1117] border-[#2A2F40] hover:border-gray-500';
+        });
+        const inst = document.getElementById('memory-instruction');
+        if (inst) {
+          inst.textContent = `Tap the ${cfg.tiles} remembered tiles`;
+          inst.className = 'text-sm font-bold text-white mt-1';
+        }
+        g.locked = false;
+      }, 1800);
+    }
+
+    function handleMemoryTap(cellIdx, btnEl) {
+      const g = activeGame;
+      if (!g || g.locked || g.picked.has(cellIdx)) return;
+
+      if (g.targets.includes(cellIdx)) {
+        g.picked.add(cellIdx);
+        btnEl.className = 'memory-tile aspect-square rounded-xl border bg-[#FFB020] border-[#FFB020]';
+        playTone(620 + g.picked.size * 45, 0.1, 'sine', 0.13);
+
+        if (g.picked.size === g.targets.length) {
+          g.locked = true;
+          g.correct++;
+          g.score += 120 + g.cfg.tiles * 20;
+          document.getElementById('game-score-live').textContent = `${g.score} pts`;
+          setTimeout(() => {
+            if (!activeGame) return;
+            g.round++;
+            if (g.round < g.totalRounds) startMemoryRound();
+            else finishGame();
+          }, 550);
+        }
+      } else {
+        g.locked = true;
+        btnEl.className = 'memory-tile aspect-square rounded-xl border bg-red-500/40 border-red-400';
+        playTone(210, 0.2, 'sawtooth', 0.1);
+        // Reveal missed targets
+        document.querySelectorAll('#memory-grid button').forEach(btn => {
+          const idx = Number(btn.dataset.cell);
+          if (g.targets.includes(idx) && !g.picked.has(idx)) {
+            btn.className = 'memory-tile aspect-square rounded-xl border bg-[#FFB020]/30 border-[#FFB020]';
+          }
+        });
+        setTimeout(() => {
+          if (!activeGame) return;
+          g.round++;
+          if (g.round < g.totalRounds) startMemoryRound();
+          else finishGame();
+        }, 850);
+      }
+    }
+
+    function finishGame() {
+      const g = activeGame;
+      const meta = GAME_META[g.type];
+      const accuracy = g.correct / g.totalRounds;
+
+      // Map session performance (0..5000 scale) and blend with weighted rolling average
+      const sessionRating = Math.min(5000, Math.max(1200, Math.round(1500 + accuracy * 2700 + Math.min(800, g.score * 0.45))));
+      const skill = state.epq[g.type];
+      if (skill.sessions === 0) {
+        skill.score = Math.round(2500 * 0.4 + sessionRating * 0.6);
+      } else {
+        skill.score = Math.round(skill.score * 0.72 + sessionRating * 0.28);
+      }
+      skill.sessions += 1;
+      if (g.score > skill.best) skill.best = g.score;
+
+      state.stats.totalGameSessions += 1;
+
+      // Mark today's game played
+      const rec = getTodayRecord();
+      if (!rec.gamesPlayed.includes(g.type)) {
+        rec.gamesPlayed.push(g.type);
+      }
+
+      saveState();
+      renderHeader();
+      chimeComplete();
+
+      // Show Summary
+      document.getElementById('brain-arena').classList.add('hidden');
+      document.getElementById('brain-summary').classList.remove('hidden');
+
+      const iconEl = document.getElementById('summary-icon');
+      iconEl.textContent = meta.icon;
+      iconEl.style.backgroundColor = `${meta.color}26`;
+      iconEl.style.color = meta.color;
+
+      document.getElementById('summary-game-name').textContent = meta.name;
+      document.getElementById('summary-score').textContent = g.score;
+      document.getElementById('summary-epq').textContent = skill.score;
+      document.getElementById('summary-accuracy').textContent = `${g.correct} / ${g.totalRounds} rounds accurate (${Math.round(accuracy * 100)}%)`;
+
+      const playAgainBtn = document.getElementById('btn-play-again');
+      playAgainBtn.onclick = () => startGame(g.type);
+    }
+
+    /* =========================================================================
+       7. TAB 4: EPQ DASHBOARD & DATA OWNERSHIP
+       ========================================================================= */
+
+    function getTierLabel(score, sessions) {
+      if (sessions === 0) return 'BASELINE';
+      if (score >= 4250) return 'ELITE';
+      if (score >= 3800) return 'EXPERT';
+      if (score >= 3000) return 'ADVANCED';
+      if (score >= 2000) return 'INTERMEDIATE';
+      return 'NOVICE';
+    }
+
+    function renderSegmentedBar(score, color) {
+      // 5 segments representing 0..5000 (1000 pts per segment)
+      const segments = [];
+      for (let i = 0; i < 5; i++) {
+        const segMin = i * 1000;
+        const fillPct = Math.max(0, Math.min(100, ((score - segMin) / 1000) * 100));
+        segments.push(`
+          <div class="flex-1 h-2.5 bg-[#0F1117] rounded-full overflow-hidden">
+            <div class="h-full rounded-full transition-all duration-500" style="width: ${fillPct}%; background-color: ${color};"></div>
+          </div>
+        `);
+      }
+      return `<div class="flex gap-1.5 mt-2">${segments.join('')}</div>`;
+    }
+
+    function renderEPQ() {
+      const skills = [
+        { key: 'writing', label: 'WRITING', color: '#2ED3B7' },
+        { key: 'reading', label: 'READING', color: '#FF4D8D' },
+        { key: 'math', label: 'MATH', color: '#7C6BFF' },
+        { key: 'memory', label: 'MEMORY', color: '#FFB020' }
+      ];
+
+      const avgScore = Math.round(
+        skills.reduce((sum, s) => sum + state.epq[s.key].score, 0) / skills.length
+      );
+      const totalPlayedSkills = skills.reduce((sum, s) => sum + state.epq[s.key].sessions, 0);
+
+      const container = document.getElementById('epq-bars-container');
+      container.innerHTML = skills.map(s => {
+        const data = state.epq[s.key];
+        const tier = getTierLabel(data.score, data.sessions);
+        return `
+          <div>
+            <div class="flex items-baseline justify-between">
+              <div class="flex items-baseline gap-2">
+                <span class="text-xs font-bold tracking-wider text-gray-400">${s.label}:</span>
+                <span class="text-lg font-extrabold text-white tabular-nums">${data.score}</span>
+              </div>
+              <span class="text-[11px] font-bold tracking-widest text-gray-400">${tier}</span>
+            </div>
+            ${renderSegmentedBar(data.score, s.color)}
+          </div>
+        `;
+      }).join('') + `
+        <div class="pt-2 border-t border-[#2A2F40]">
+          <div class="flex items-baseline justify-between">
+            <div class="flex items-baseline gap-2">
+              <span class="text-xs font-bold tracking-wider text-gray-400">AVERAGE:</span>
+              <span class="text-lg font-extrabold text-[#38BDF8] tabular-nums">${avgScore}</span>
+            </div>
+            <span class="text-[11px] font-bold tracking-widest text-[#38BDF8]">${getTierLabel(avgScore, totalPlayedSkills)}</span>
+          </div>
+          ${renderSegmentedBar(avgScore, '#38BDF8')}
+        </div>
+      `;
+
+      // Personal Trends
+      document.getElementById('stat-sessions').textContent = state.stats.totalGameSessions;
+      document.getElementById('stat-streak').textContent = `${calculateStreak()}d`;
+      document.getElementById('stat-stretch-mins').textContent = `${state.stats.totalStretchMinutes}m`;
+
+      const bestsEl = document.getElementById('personal-bests-grid');
+      bestsEl.innerHTML = skills.map(s => `
+        <div class="bg-[#0F1117] border border-[#2A2F40] rounded-xl px-3 py-2.5 flex items-center justify-between">
+          <span class="text-xs font-semibold" style="color: ${s.color};">${GAME_META[s.key].label}</span>
+          <span class="text-sm font-extrabold text-white tabular-nums">${state.epq[s.key].best || '—'}</span>
+        </div>
+      `).join('');
+    }
+
+    // Persistent Storage Check
+    async function checkStoragePersistence(requestNow = false) {
+      const badge = document.getElementById('storage-persist-badge');
+      if (!navigator.storage || !navigator.storage.persisted) {
+        badge.textContent = 'LocalStorage Active';
+        return;
+      }
+      try {
+        let persisted = await navigator.storage.persisted();
+        if (!persisted && requestNow && navigator.storage.persist) {
+          persisted = await navigator.storage.persist();
+        }
+        if (persisted) {
+          badge.textContent = '✓ Persistent';
+          badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400';
+        } else {
+          badge.textContent = 'Standard Local';
+          badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#222634] text-gray-300';
+        }
+      } catch (e) {
+        badge.textContent = 'LocalStorage Active';
+      }
+    }
+
+    document.getElementById('btn-request-persist').addEventListener('click', async () => {
+      await checkStoragePersistence(true);
+      showToast('Storage persistence checked');
+    });
+
+    // Export JSON Backup
+    document.getElementById('btn-export-data').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `daily-sharp-backup-${getTodayKey()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('JSON backup downloaded!');
+    });
+
+    // Import JSON Backup
+    document.getElementById('input-import-data').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          if (!imported || typeof imported !== 'object' || !imported.epq) {
+            showToast('Invalid backup file format.');
+            return;
+          }
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(imported));
+          state = loadState();
+          renderToday();
+          renderStretchUI();
+          renderEPQ();
+          showToast('Backup restored successfully!');
+        } catch (err) {
+          showToast('Could not parse JSON file.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // Reset All Data
+    document.getElementById('btn-open-reset').addEventListener('click', () => openModal('modal-reset'));
+    document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = getDefaultState();
+      saveState();
+      resetStretchTimer();
+      closeModal('modal-reset');
+      renderToday();
+      renderEPQ();
+      showToast('All local data reset.');
+    });
+
+    /* =========================================================================
+       8. INITIALIZATION
+       ========================================================================= */
+
+    window.addEventListener('DOMContentLoaded', () => {
+      switchTab('today');
+      checkStoragePersistence(true);
+    });
+  </script>
+</body>
+</html>
