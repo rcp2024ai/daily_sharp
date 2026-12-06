@@ -1,0 +1,19 @@
+{
+  "name": "Daily Sharp",
+  "short_name": "Daily Sharp",
+  "description": "Local-first daily mindset, pre-bike stretch timer, and cognitive training.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
